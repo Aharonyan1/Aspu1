@@ -144,7 +144,7 @@ export default function App() {
             onClick={() => navigateTo('home')}
             className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Օպտիկա 8
+            Օպտիկա 
           </button>
 
           {/* Zone 2: Clean single-line text nav links */}
