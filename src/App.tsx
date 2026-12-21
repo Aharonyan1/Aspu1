@@ -237,13 +237,22 @@ export default function App() {
           />
         )}
 
-        {view === 'results' && lastResult && (
-          <ResultsView
-            result={lastResult}
-            onRetry={() => startNewQuiz()}
-            onOpenLab={() => navigateTo('lab')}
-          />
-        )}
+        {view === 'results' &&
+          (lastResult ? (
+            <ResultsView
+              result={lastResult}
+              onRetry={() => startNewQuiz()}
+              onOpenLab={() => navigateTo('lab')}
+            />
+          ) : (
+            <HomeView
+              totalBankQuestions={questions.length}
+              lastAttempt={lastResult}
+              onStartQuiz={() => startNewQuiz()}
+              onOpenLab={() => navigateTo('lab')}
+              onOpenTeacher={() => navigateTo('teacher')}
+            />
+          ))}
 
         {view === 'lab' && <OpticsLab />}
 

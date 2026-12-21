@@ -1,4 +1,4 @@
-import { DEFAULT_QUESTIONS } from '../data/questions';
+import { DEFAULT_QUESTIONS, TOPICS } from '../data/questions';
 import { Question, QuizAttemptResult } from '../types/optics';
 
 const QUESTIONS_STORAGE_KEY = 'optics8_questions_v1';
@@ -11,6 +11,7 @@ export function isValidQuestion(candidate: unknown): candidate is Question {
     typeof q.id === 'string' &&
     q.id.trim().length > 0 &&
     typeof q.topic === 'string' &&
+    Object.prototype.hasOwnProperty.call(TOPICS, q.topic) &&
     (q.difficulty === 'easy' ||
       q.difficulty === 'medium' ||
       q.difficulty === 'hard') &&
@@ -28,6 +29,30 @@ export function isValidQuestion(candidate: unknown): candidate is Question {
     typeof q.formula === 'string' &&
     !!q.diagram &&
     typeof q.diagram === 'object'
+  );
+}
+
+function isValidAttemptResult(
+  candidate: unknown
+): candidate is QuizAttemptResult {
+  if (!candidate || typeof candidate !== 'object') return false;
+  const a = candidate as Partial<QuizAttemptResult>;
+  return (
+    typeof a.id === 'string' &&
+    typeof a.completedAt === 'string' &&
+    typeof a.score === 'number' &&
+    typeof a.maxScore === 'number' &&
+    typeof a.correctCount === 'number' &&
+    typeof a.wrongCount === 'number' &&
+    !!a.grade &&
+    typeof a.grade === 'object' &&
+    typeof a.grade.label === 'string' &&
+    Array.isArray(a.answers) &&
+    Array.isArray(a.topicAnalysis) &&
+    Array.isArray(a.difficultyAnalysis) &&
+    Array.isArray(a.weakTopics) &&
+    Array.isArray(a.questionSnapshots) &&
+    a.questionSnapshots.every(isValidQuestion)
   );
 }
 
@@ -69,7 +94,8 @@ export function loadAttemptHistory(): QuizAttemptResult[] {
     const raw = window.localStorage.getItem(HISTORY_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isValidAttemptResult);
   } catch {
     return [];
   }
